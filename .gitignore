@@ -13,3 +13,4 @@ app/release/
 app/bc-android.keystore
 /keystore.properties
 .kotlin/
+tmp/

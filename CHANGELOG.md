@@ -30,6 +30,10 @@ Group changes to describe their impact on the project, as follows:
 ### Fixed
 - Correct the ringtone picker constraint and voicemail error-label nullability
   reported by release lint.
+- Prevent the startup crash loop after a CardDAV contact was stored with a
+  vCard liblinphone cannot re-parse (blank first number): such contacts are
+  dropped from the CardDAV lists before the first synchronization instead of
+  crashing the Core Thread on every sync
 
 ## [6.2.6] - 2026-08-20
 

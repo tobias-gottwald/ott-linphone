@@ -749,6 +749,11 @@ class CoreContext
         // repointed/removed then or their sync keeps failing with 401 under
         // the new credentials. No-op without an [ott] section; idempotent.
         OttCardDavProvisioning.apply(core)
+        // OTT: liblinphone 5.5.16 segfaults at the next CardDAV comparison when
+        // a friend in a CardDAV list has no loadable vCard (e.g. a contact
+        // stored with an empty phone number). Drop such friends before the
+        // Contacts Manager starts the first synchronization.
+        OttCardDavProvisioning.removeFriendsWithoutVcard(core)
 
         // OTT: (re-)apply the persisted incoming-call ringtone selection
         // (system default or one of the bundled Yealink tones). No-op out of

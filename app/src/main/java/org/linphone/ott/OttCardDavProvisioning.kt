@@ -195,6 +195,37 @@ object OttCardDavProvisioning {
         )
     }
 
+    /**
+     * Drops every friend without a loadable vCard from the CardDAV friend lists
+     * and returns how many were removed. Must run at every core start BEFORE
+     * the first CardDAV synchronization.
+     *
+     * liblinphone 5.5.16 stores a CardDAV contact's vCard text in the core
+     * database and re-parses it on load. A stored vCard it cannot parse (e.g. a
+     * TEL value that was trimmed to empty when saved) yields a friend with a
+     * NULL vCard, and the next CardDAV comparison dereferences it in
+     * CardDAVContext::vcardsFetched: SIGSEGV on the Core Thread at every sync,
+     * before the code that would have removed the contact. The next successful
+     * synchronization re-creates every contact the server still has.
+     */
+    @WorkerThread
+    fun removeFriendsWithoutVcard(core: Core): Int {
+        var removed = 0
+        for (friendList in core.friendsLists) {
+            if (friendList.type != FriendList.Type.CardDAV) continue
+            for (friend in friendList.friends) {
+                if (friend.vcard == null) {
+                    Log.w(
+                        "$TAG Friend with ref key [${friend.refKey}] in CardDAV friend list [${friendList.displayName}] has no loadable vCard, removing it"
+                    )
+                    friendList.removeFriend(friend)
+                    removed++
+                }
+            }
+        }
+        return removed
+    }
+
     @WorkerThread
     private fun readOwnedFriendListUris(config: Config): Set<String> {
         return config.getStringList(CONFIG_MANAGED_SECTION, CONFIG_FRIEND_LIST_URIS_KEY, arrayOf())
